@@ -22,6 +22,10 @@ parameters:
     displayName: 'ReleaseName (pre-release only; leave (unchanged) to keep current name)'
     type: string
     default: '(unchanged)'
+  - name: BuildType
+    displayName: 'Build Type'
+    type: string
+    default: 'Release'
 
 variables:
   ${{ if or(eq(parameters.ReleaseName, '(unchanged)'), eq(parameters.ReleaseName, '')) }}:

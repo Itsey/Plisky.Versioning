@@ -19,6 +19,10 @@ parameters:
     displayName: 'Analysis Mode'
     type: string
     default: ''
+  - name: BuildType
+    displayName: 'Build Type'
+    type: string
+    default: 'CI'
 
 stages:
   - stage: VersonifyCIBuild

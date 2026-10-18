@@ -5,6 +5,7 @@ using Fallout.Common;
 using Fallout.Common.CI.AzurePipelines;
 using Fallout.Common.Tooling;
 using Fallout.Common.Tools.DotNet;
+using Plisky.Test;
 using Serilog;
 
 public partial class Build : FalloutBuild {
@@ -83,19 +84,32 @@ public partial class Build : FalloutBuild {
     private Target UnitTest => _ => _
         .After(ExamineStep)
         .Before(PackageStep)
+        .DependsOn(Initialise)
         .Executes(() => {
             if (Solution == null) {
                 Log.Error("Build>UnitTest>Solution is null.");
                 throw new InvalidOperationException("The solution must be set");
             }
 
+            if (settings == null) {
+                Log.Error("Build>UnitTest>Settings is null.");
+                throw new InvalidOperationException("The settings must be set");
+            }
+
             var testProjects = Solution.GetAllProjects("*.Test");
             if (testProjects.Any()) {
-                DotNetTasks.DotNetTest(s => s
-                    .EnableNoRestore()
-                    .EnableNoBuild()
-                    .SetConfiguration(Configuration)
-                    .SetProjectFile(testProjects.First().Directory));
+                DotNetTasks.DotNetTest(s => {
+                    s = s.EnableNoRestore()
+                        .EnableNoBuild()
+                        .SetConfiguration(Configuration)
+                        .SetProjectFile(testProjects.First().Directory);
+
+                    if (settings.BuildType == BuildType.CI) {
+                        s = s.SetFilter($"{Traits.Age}!=Future");
+                    }
+
+                    return s;
+                });
             }
         });
 }

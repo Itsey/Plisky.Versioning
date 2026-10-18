@@ -1,4 +1,5 @@
 {
   "$schema": "./build.schema.json",
-  "Solution": "PliskyVersioning.sln"
+  "Solution": "PliskyVersioning.sln",
+  "BuildProjectFile": ".\\Versonify.build\\versonify.build.csproj"
 }

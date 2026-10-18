@@ -1,10 +1,9 @@
-namespace Plisky.CodeCraft.Test;
-
-using Plisky.CodeCraft;
 using Plisky.Diagnostics;
 using Plisky.Test;
 using Shouldly;
 using Xunit;
+
+namespace Plisky.CodeCraft.Test;
 
 public class CompleteVersionTests {
     private readonly Bilge b = new();
@@ -17,7 +16,7 @@ public class CompleteVersionTests {
     }
 
     [Theory]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [InlineData("1.2-3.4", "", ".", "-", ".")]
     [InlineData("1.2.3.4", "", ".", ".", ".")]
     [InlineData("1-2-3-4", "", "-", "-", "-")]
@@ -74,7 +73,7 @@ public class CompleteVersionTests {
     }
 
     [Theory]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [InlineData("1.2-3.4", "1", "2", "3", "4")]
     [InlineData("1.2.3.4", "1", "2", "3", "4")]
     [InlineData("1-2-3-4", "1", "2", "3", "4")]
@@ -117,10 +116,10 @@ public class CompleteVersionTests {
     [Trait(Traits.Style, Traits.Unit)]
     public void DisplayType_DefaultsToFull() {
         var sut = new CompleteVersion(
-           new VersionUnit("1", ""),
-           new VersionUnit("0", "."),
-           new VersionUnit("1", "."),
-           new VersionUnit("0", ".", DigitIncrementBehaviour.AutoIncrementWithResetAny));
+            new VersionUnit("1", ""),
+            new VersionUnit("0", "."),
+            new VersionUnit("1", "."),
+            new VersionUnit("0", ".", DigitIncrementBehaviour.AutoIncrementWithResetAny));
 
         string full = sut.GetVersionString(DisplayType.Full);
         string def = sut.GetVersionString();
@@ -132,7 +131,7 @@ public class CompleteVersionTests {
     [InlineData("1.2.3.4", "+.+.+.+", "2.3.4.5")]
     [InlineData("1.2..4", "+.+..+", "2.3..5")]
     [InlineData(null, "....", "")]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [Trait(Traits.Style, Traits.Unit)]
     public void DisplayType_QueuedFull_WorksCorrectly(string? startVer, string pattern, string endVer) {
         b.Info.Flow();
@@ -196,7 +195,7 @@ public class CompleteVersionTests {
     }
 
     [Fact]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [Trait(Traits.Style, Traits.Unit)]
     public void GetBehaviourString_ReturnsCorrectBehaviourForSingleDigit() {
         const DigitIncrementBehaviour BEHAVIOUR = DigitIncrementBehaviour.ContinualIncrement;
@@ -212,7 +211,7 @@ public class CompleteVersionTests {
     }
 
     [Fact]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [Trait(Traits.Style, Traits.Unit)]
     public void GetBehaviourString_ReturnsCorrectBehaviourForStar() {
         const DigitIncrementBehaviour BEHAVIOURFIXED = DigitIncrementBehaviour.Fixed;
@@ -307,10 +306,10 @@ public class CompleteVersionTests {
     public void Increment_ResentAnyWorks() {
         var vu2 = new VersionUnit("0", ".");
         var sut = new CompleteVersion(
-           new VersionUnit("1", ""),
-           vu2,
-           new VersionUnit("1", "."),
-           new VersionUnit("0", ".", DigitIncrementBehaviour.AutoIncrementWithResetAny));
+            new VersionUnit("1", ""),
+            vu2,
+            new VersionUnit("1", "."),
+            new VersionUnit("0", ".", DigitIncrementBehaviour.AutoIncrementWithResetAny));
 
         string before = sut.GetVersionString();
 
@@ -369,7 +368,7 @@ public class CompleteVersionTests {
     }
 
     [Theory]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [Trait(Traits.Style, Traits.Unit)]
     [InlineData(DisplayType.FourDigitNumeric, "2.3.0.0")]
     [InlineData(DisplayType.ThreeDigitNumeric, "2.3.0")]
@@ -565,7 +564,7 @@ public class CompleteVersionTests {
     }
 
     [Theory]
-    [Trait(Traits.Age, Traits.Fresh)]
+    [Trait(Traits.Age, Traits.Regression)]
     [Trait(Traits.Style, Traits.Unit)]
     [InlineData("*", true)]
     [InlineData("0", true)]
@@ -580,9 +579,51 @@ public class CompleteVersionTests {
     }
 
     public class DigitGroups {
+        [Theory]
+        [Trait(Traits.Age, "Future")]
+        [Trait(Traits.Style, Traits.Unit)]
+        [InlineData("", "0")]
+        [InlineData("one", "1")]
+        [InlineData("two", "2")]
+        [InlineData("three", "3")]
+        [InlineData("default", "4")]
+        [InlineData("pre-prod", "5")]
+        [InlineData("zoidberg", "")]
+        public void Groups_by_name_functionality_is_as_expected(string groupNames, string expected) {
+            var sut = new CompleteVersion("0.1.2.3.4.5");
+            sut.Digits[0].GroupName = "";
+            sut.Digits[1].GroupName = "one";
+            sut.Digits[2].GroupName = "two";
+            sut.Digits[3].GroupName = "three";
+            sut.Digits[4].GroupName = "default";
+            sut.Digits[5].GroupName = "pre-prod";
+
+            string result = sut.GetVersionStringByGroup(groupNames);
+
+            result.ShouldBe(expected);
+        }
+
+        [Theory]
+        [Trait(Traits.Age, "Future")]
+        [Trait(Traits.Style, Traits.Unit)]
+        [Trait(Traits.LiveBug, "LFY-96")]
+        [InlineData("*", "0.1.2.3")]
+        [InlineData("digitstwoandthree", "1.2")]
+        [InlineData("three", "3")]
+        public void No_leading_prefix_is_returned_when_groups_are_used(string groupNames, string expected) {
+            var sut = new CompleteVersion("0.1.2.3");
+            sut.Digits[0].GroupName = "";
+            sut.Digits[1].GroupName = "digitstwoandthree";
+            sut.Digits[2].GroupName = "digitstwoandthree";
+            sut.Digits[3].GroupName = "three";
+
+            string result = sut.GetVersionStringByGroup(groupNames);
+
+            result.ShouldBe(expected);
+        }
 
         [Fact]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         public void IncrementByGroup_defaults_to_unnamed_group_only() {
             var sut = new CompleteVersion(
@@ -598,7 +639,7 @@ public class CompleteVersionTests {
         }
 
         [Fact]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         public void IncrementByGroup_named_group_only_increments_target_group() {
             var sut = new CompleteVersion(
@@ -614,7 +655,7 @@ public class CompleteVersionTests {
         }
 
         [Fact]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         public void IncrementByGroup_wildcard_increments_all_groups() {
             var sut = new CompleteVersion(
@@ -630,7 +671,7 @@ public class CompleteVersionTests {
         }
 
         [Theory]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         [InlineData(null, "")]
         [InlineData("", "")]
@@ -646,7 +687,7 @@ public class CompleteVersionTests {
         }
 
         [Fact]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         public void Passive_can_select_multiple_groups_in_original_order() {
             var sut = new CompleteVersion("1.2.3.4");
@@ -658,7 +699,7 @@ public class CompleteVersionTests {
         }
 
         [Fact]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         public void Passive_can_select_named_group_only() {
             var sut = new CompleteVersion("1.2.3.4");
@@ -670,7 +711,7 @@ public class CompleteVersionTests {
         }
 
         [Fact]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         public void Passive_defaults_to_unnamed_group_only() {
             var sut = new CompleteVersion("1.2.3.4");
@@ -682,7 +723,7 @@ public class CompleteVersionTests {
         }
 
         [Theory]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         [InlineData(DisplayType.ThreeDigit, "2.3-Alpha.1")]
         [InlineData(DisplayType.FourDigit, "2.3-Alpha.1")]
@@ -699,7 +740,7 @@ public class CompleteVersionTests {
         }
 
         [Theory]
-        [Trait(Traits.Age, Traits.Fresh)]
+        [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
         [InlineData(DisplayType.ThreeDigit, "2.3.1-Alpha.9")]
         [InlineData(DisplayType.FourDigit, "2.3.1.8-Alpha.9")]
@@ -715,7 +756,6 @@ public class CompleteVersionTests {
     }
 
     public class DisplayTypes {
-
         [Fact]
         [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]
@@ -776,7 +816,6 @@ public class CompleteVersionTests {
     }
 
     public class UseCases {
-
         [Fact]
         [Trait(Traits.Age, Traits.Regression)]
         [Trait(Traits.Style, Traits.Unit)]

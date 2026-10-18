@@ -52,6 +52,9 @@ public partial class Build : FalloutBuild {
     [Parameter("AnalysisMode override parameter", Name = "AnalysisMode")]
     private readonly string? analysisModeOverride;
 
+    [Parameter("Specifies the build type (CI, Release, Nightly) - Default is 'CI'", Name = "BuildType")]
+    private readonly string buildType = "CI";
+
     [Parameter("Full version number")] private string FullVersionNumber = string.Empty;
 
     private AnalysisMode analysisMode;
@@ -96,6 +99,10 @@ public partial class Build : FalloutBuild {
                versioningFileRelease = "versonify-version.store";
 #endif
 
+            if (!Enum.TryParse<BuildType>(buildType, true, out var parsedBuildType) || !Enum.IsDefined(parsedBuildType)) {
+                parsedBuildType = BuildType.Unknown;
+            }
+
             settings = new LocalBuildConfig {
                 NonDestructive = false,
                 MainProjectName = "Versonify",
@@ -106,7 +113,8 @@ public partial class Build : FalloutBuild {
                 VersioningPersistanceTokenRelease = versioningFileBase + versioningFileRelease,
                 ArtifactsDirectory = Path.Combine(Path.GetTempPath(), "_build\\vsfbld\\"),
                 DependenciesDirectory = Solution.Projects.First(x => x.Name == "_Dependencies").Directory,
-                ActiveVersionNumber = "Not Set"
+                ActiveVersionNumber = "Not Set",
+                BuildType = parsedBuildType
             };
 
             reporting = new LocalBuildReporting();
