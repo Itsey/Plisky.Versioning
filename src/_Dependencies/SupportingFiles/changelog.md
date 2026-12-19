@@ -4,6 +4,7 @@
 
   - 🔧 Maintenance - Simplified the release pipeline, updated build tooling, and modernized versioning internals.
   - 🔧 Maintenance - Updated System.Text.Json to 10.0.16 to address CVE-2026-128145 and CVE-2026-136570.
+  - 🐞 Fix - Digit-group output now omits the leading prefix from the first selected digit instead of adding a separator such as `.`, `-`, or `Alpha.`.
 
 
 ⬆️ **2.0.1** - Fusion integration and command-line validation improvements.

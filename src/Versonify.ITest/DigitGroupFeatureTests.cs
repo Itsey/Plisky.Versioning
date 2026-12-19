@@ -69,14 +69,14 @@ public class DigitGroupFeatureTests : IDisposable {
         output.ReturnCode.ShouldBe(0);
 
         output = await sut.ExecuteVersonify($"passive -V={store} -g=prerelease -O=con");
-        output.StdOut.ShouldContain(".3");
+        output.StdOut.ShouldContain("Loaded [3]");
         output.ReturnCode.ShouldBe(0);
 
         string outputFileName = "grouped.txt";
         string outputFilePath = Path.Combine(tempDir, outputFileName);
         output = await sut.ExecuteVersonify($"passive -V={store} -g=prerelease -O=file:{outputFileName}", tempDir);
         output.ReturnCode.ShouldBe(0);
-        File.ReadAllText(outputFilePath).ShouldBe(".3");
+        File.ReadAllText(outputFilePath).ShouldBe("3");
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public class DigitGroupFeatureTests : IDisposable {
         output.ReturnCode.ShouldBe(0);
 
         output = await sut.ExecuteVersonify($"passive -V={store} -g=prerelease");
-        output.StdOut.ShouldContain("Loaded [.3]");
+        output.StdOut.ShouldContain("Loaded [3]");
         output.ReturnCode.ShouldBe(0);
 
         output = await sut.ExecuteVersonify($"passive -V={store} --digit-group=default,prerelease");
@@ -249,7 +249,7 @@ public class DigitGroupFeatureTests : IDisposable {
         output.ReturnCode.ShouldBe(0);
 
         string updatedText = File.ReadAllText(targetTextFile);
-        updatedText.ShouldBe("Value: -Alpha");
+        updatedText.ShouldBe("Value: Alpha");
     }
 
     [Theory]

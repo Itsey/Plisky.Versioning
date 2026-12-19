@@ -269,7 +269,7 @@ public class CompleteVersion {
         int emittedDigits = 0;
         for (int i = 0; i < indices.Length && emittedDigits < maxDigits; i++) {
             int digitIndex = indices[i];
-            result += Digits[digitIndex].ToString();
+            result += emittedDigits == 0 ? Digits[digitIndex].Value : Digits[digitIndex].ToString();
             emittedDigits++;
         }
 
@@ -304,11 +304,11 @@ public class CompleteVersion {
             string digitGroup = NormalizeDigitGroup(Digits[i].GroupName);
             if (string.IsNullOrEmpty(digitGroup)) {
                 if (includeDefaultGroup) {
-                    result += Digits[i].ToString();
+                    result += emittedDigits == 0 ? Digits[i].Value : Digits[i].ToString();
                     emittedDigits++;
                 }
             } else if (requestedGroups.Contains(digitGroup)) {
-                result += Digits[i].ToString();
+                result += emittedDigits == 0 ? Digits[i].Value : Digits[i].ToString();
                 emittedDigits++;
             }
         }

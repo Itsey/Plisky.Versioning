@@ -168,7 +168,7 @@ public class VersionOutputterTests {
         sut.DoOutput(OutputPossibilities.Environment, VersioningCommand.PassiveOutput);
 
         sut.EnvWasSet.ShouldBeTrue("Environment output should still be selected.");
-        sut.GetTheValueRequestedToWrite().ShouldBe(".3");
+        sut.GetTheValueRequestedToWrite().ShouldBe("3");
     }
 
     [Fact(DisplayName = nameof(Outputter_Environment_WritesToEnvironment))]

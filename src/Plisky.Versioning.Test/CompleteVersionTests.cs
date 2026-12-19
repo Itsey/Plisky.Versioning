@@ -580,9 +580,9 @@ public class CompleteVersionTests {
 
     public class DigitGroups {
         [Theory]
-        [Trait(Traits.Age, "Future")]
+        [Trait(Traits.Age, Traits.Fresh)]
         [Trait(Traits.Style, Traits.Unit)]
-        [InlineData("", "0")]
+        [InlineData(".", "0")]
         [InlineData("one", "1")]
         [InlineData("two", "2")]
         [InlineData("three", "3")]
@@ -591,7 +591,7 @@ public class CompleteVersionTests {
         [InlineData("zoidberg", "")]
         public void Groups_by_name_functionality_is_as_expected(string groupNames, string expected) {
             var sut = new CompleteVersion("0.1.2.3.4.5");
-            sut.Digits[0].GroupName = "";
+            sut.Digits[0].GroupName = ".";
             sut.Digits[1].GroupName = "one";
             sut.Digits[2].GroupName = "two";
             sut.Digits[3].GroupName = "three";
@@ -620,6 +620,21 @@ public class CompleteVersionTests {
             string result = sut.GetVersionStringByGroup(groupNames);
 
             result.ShouldBe(expected);
+        }
+
+        [Theory]
+        [Trait(Traits.Age, Traits.Fresh)]
+        [InlineData(0, "")]
+        [InlineData(1, "Alpha")]
+        [InlineData(2, "Alpha.7")]
+        public void Grouped_output_omits_only_the_first_selected_prefix(int maxDigits, string expected) {
+            var sut = new CompleteVersion("1.2-Alpha.7", '.', '-');
+            sut.Digits[2].GroupName = "red";
+            sut.Digits[3].GroupName = "red";
+
+            sut.GetVersionStringByGroup("red", maxDigits).ShouldBe(expected);
+            sut.GetVersionStringByGroupSelection("red", maxDigits).ShouldBe(expected);
+            sut.GetVersionString().ShouldBe("1.2-Alpha.7");
         }
 
         [Fact]
@@ -707,7 +722,7 @@ public class CompleteVersionTests {
 
             string result = sut.GetVersionStringByGroup("pre-release");
 
-            result.ShouldBe(".3");
+            result.ShouldBe("3");
         }
 
         [Fact]

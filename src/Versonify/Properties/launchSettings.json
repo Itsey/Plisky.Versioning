@@ -2,7 +2,7 @@
   "profiles": {
     "Versonify": {
       "commandName": "Project",
-      "commandLineArgs": "--command=CreateVersion --version-source=c:\\Temp\\dummy1.vstore -Q=\"2.3.0.0\" --release=Bronte --debug --trace=Verbose"
+      "commandLineArgs": "--command=CreateVersion --version-source=c:\\Temp\\dummy1.vstore -q=\"2.3.0.0\" --release=Bronte --debug --trace=Verbose"
     },
     "VersonifyDebug": {
       "commandName": "Project",
@@ -15,6 +15,10 @@
     "VersonifyPassive": {
       "commandName": "Project",
       "commandLineArgs": "--command=passive --version-source=c:\\Temp\\dummy1.vstore"
+    },
+    "VersonifyGet": {
+      "commandName": "Project",
+      "commandLineArgs": "--command=get --version-source=c:\\Temp\\dummy1.vstore"
     }
   }
 }
