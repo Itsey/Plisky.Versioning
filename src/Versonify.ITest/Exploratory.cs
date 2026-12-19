@@ -112,7 +112,7 @@ public class Exploratory {
     public async Task Create_file_using_new_commandline_creates_file() {
         b.Info.Flow();
         try {
-            string tpth = Path.Combine(Path.GetTempPath(), "dummy1.vstore");
+            string tpth = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             uth.RegisterTemporaryFilename(tpth);
 
             b.Verbose.Log($"Test case - new -v create file, expecting file at {tpth}");
@@ -131,11 +131,7 @@ public class Exploratory {
     public async Task Create_file_using_old_commandline_still_creates_file() {
         b.Info.Flow();
         try {
-            string tpth = Path.Combine(Path.GetTempPath(), "dummy1.vstore");
-
-            if (File.Exists(tpth)) { // Shouldnt be required but sometimes manual debugging leaves it around
-                File.Delete(tpth);
-            }
+            string tpth = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
 
             uth.RegisterTemporaryFilename(tpth);
 
@@ -211,9 +207,8 @@ public class Exploratory {
         string mmPattern = "**/*.csproj|StdFile";
 
         try {
-            string tDirectory = Path.Combine(Path.GetTempPath(), "tmp-ver-empty");
-            Assert.False(Directory.Exists(tDirectory));
-            Directory.CreateDirectory(tDirectory);
+            string tDirectory = Directory.CreateTempSubdirectory("versonify-test-").FullName;
+            uth.RegisterTemporaryFilename(tDirectory);
 
             try {
                 string output;
@@ -237,6 +232,7 @@ public class Exploratory {
                 string eDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
                 Assert.False(Directory.Exists(eDirectory));
                 Directory.CreateDirectory(eDirectory);
+                uth.RegisterTemporaryFilename(eDirectory);
                 try {
                     for (int i = 1; i <= 5; i++) {
                         output = await th.ExecuteVersonify($"-Command=UpdateFiles -Root={eDirectory} -Increment -v={preReleaseVersionStore} -m={mmPattern}");
